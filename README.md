@@ -1,0 +1,1 @@
+# lab7-fourier-analysis-variant-06
