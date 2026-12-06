@@ -87,3 +87,18 @@ print(f"DFT збігається з np.fft: {is_same_dft}")
 print(f"FFT збігається з np.fft: {is_same_fft}")
 print(f"Час DFT (N=1024): {time_dft:.3f} мс | Час FFT (N=1024): {time_fft:.3f} мс")
 print(f"Прискорення ШПФ: {speedup:.1f}x")
+
+
+rmse_max = 0.40
+M_opt = None
+rmse_values = []
+X_fft = fft_recursive(x)
+
+for M in range(1, N//2 + 1):
+    x_rec = idft_approx(X_fft, M)
+    rmse =np.sqrt(np.mean((x - x_rec) ** 2))
+    rmse_values.append(rmse)
+    if M_opt is None and rmse <= rmse_max:
+        M_opt = M
+
+print(f"Оптимальна кількість гармонік M_opt: {M_opt} (RMSE = {rmse_values[M_opt - 1]:.4f})")
