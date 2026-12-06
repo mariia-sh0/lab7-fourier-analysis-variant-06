@@ -28,7 +28,7 @@ if np.allclose(x, loaded_x):
 else:
     print(f"Зчитаний сигнал НЕ збігається із записаним.")
 
-
+    
 def dft_matrix(x: np.ndarray) -> np.ndarray:
     """Еталон векторизованого прямого ДПФ без циклів (через Broadcasting)."""
     N = x.size
@@ -46,6 +46,12 @@ def idft_approx(X: np.ndarray, M: int) -> np.ndarray:
     X_trunc[0] = X[0]
     X_trunc[1:M+1] = X[1:M+1]
     X_trunc[-M:] = X[-M:]
+    N = X.size
+    n = np.arange(N)
+    k = n.reshape((N, 1))
+    W = np.exp(+2j * np.pi * k * n / N)
+    return np.real((W @ X_trunc)/N)
+
 
 
 
