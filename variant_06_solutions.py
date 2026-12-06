@@ -122,6 +122,38 @@ ax["signal"].set_title("Осцилограма сигналів")
 ax["signal"].set_xlabel("Час, c")
 ax["signal"].set_ylabel("Амплітуда, ум. одн.")
 
+
+half = N // 2
+freqs = np.arange(half) / T
+amps = (2.0 / N) * np.abs(X_fft[:half])
+amps[0] = np.abs(X_fft[0]) / N
+
+ax["spectrum"].bar(freqs, amps, width = 0.8, color = "red")
+
+idx_max = np.argmax(amps)
+ax["spectrum"].annotate(
+    f"Основна частота:{freqs[idx_max]:.0f} Гц",
+    xy=(freqs[idx_max], amps[idx_max]),
+    xytext=(freqs[idx_max]+15, amps[idx_max]*0.65), 
+    arrowprops=dict(arrowstyle="->", color="green", linewidth=1.5), 
+    color="green",
+    fontweight="bold")
+
+
+ax["spectrum"].text(
+    0.97, 0.95,
+    f"Збіг ДПФ з np.fft: {is_same_dft}\nЗбіг ШПФ з np.fft: {is_same_fft}\nЧас ДПФ (N=1024): {time_dft:.3f} мс\n Час ШПФ (N=1024): {time_fft:.3f} мс\nПрискорення ШПФ: {speedup:.1f}x",
+    transform=ax["spectrum"].transAxes,
+    ha="right",
+    va="top",
+    fontsize=9,
+    bbox=dict(boxstyle="round", facecolor="lightyellow", alpha=0.9))
+
+ax["spectrum"].set_title("Амплітудний спектр сигналів")
+ax["spectrum"].set_xlabel("Частота, Гц")
+ax["spectrum"].set_ylabel("Амплітуда, ум. одн.")
+
+
 ax["signal"].legend()
 plt.show()
 
