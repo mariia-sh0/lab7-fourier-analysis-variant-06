@@ -58,4 +58,32 @@ def idft_approx(X: np.ndarray, M: int) -> np.ndarray:
 def fft_recursive(x: np.ndarray) -> np.ndarray:
     """Рекурсивний алгоритм ШПФ (Кулі — Тьюкі) для N = 2^p."""
 # TODO: Реалізувати базовий випадок (N <= 1) та рекурсивне розбиття на x[::2] іx[1::2]
+    N = x.size
+    if N<=1:
+        return x.astype(np.complex128)
+    else:
+        even = fft_recursive(x[::2])
+        odd = fft_recursive(x[1::2])
+        factor = np.exp(-2j * np.pi * np.arange(N // 2) / N) * odd
+        return np.concatenate([even + factor, even - factor])
 
+is_same_dft = np.allclose(dft_matrix(x), np.fft.fft(x))
+is_same_fft = np.allclose(fft_recursive(x), np.fft.fft(x))
+
+x_1024 = rng.normal(size=1024)
+
+start_dft = time.perf_counter()
+dft_matrix(x_1024)
+end_dft = time.perf_counter()
+time_dft = (end_dft - start_dft)*1000
+
+start_fft = time.perf_counter()
+fft_recursive(x_1024)
+end_fft = time.perf_counter()
+time_fft = (end_fft - start_fft)*1000
+
+speedup = time_dft/time_fft
+print(f"DFT збігається з np.fft: {is_same_dft}")
+print(f"FFT збігається з np.fft: {is_same_fft}")
+print(f"Час DFT (N=1024): {time_dft:.3f} мс | Час FFT (N=1024): {time_fft:.3f} мс")
+print(f"Прискорення ШПФ: {speedup:.1f}x")
