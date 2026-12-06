@@ -102,3 +102,28 @@ for M in range(1, N//2 + 1):
         M_opt = M
 
 print(f"Оптимальна кількість гармонік M_opt: {M_opt} (RMSE = {rmse_values[M_opt - 1]:.4f})")
+
+M1=5
+M2=20
+layout_map = [
+    ['signal', 'signal'],      
+    ['spectrum', 'rmse'],
+    ['spectrum', 'residuals']]
+fig, ax = plt.subplot_mosaic(layout_map, figsize=(13,9), layout="constrained")
+
+fig.suptitle("Результати спектрального аналізу сигналу")
+
+ax["signal"].scatter(t, idft_approx(X_fft, M), s=14, color = 'violet', linewidth= 0.01, label="Вхідний сигнал x(t)")
+ax["signal"].plot(t, idft_approx(X_fft, M1), color = 'red', linewidth= 1.4, linestyle="--", label =f"M1={M1}" )
+ax["signal"].plot(t, idft_approx(X_fft, M2), color = 'blue', linewidth= 1.5, linestyle="-", label =f"M2={M2}" )
+ax["signal"].plot(t, idft_approx(X_fft, M_opt), color = 'green', linewidth= 1.8, linestyle="-.", label =f"M_opt={M_opt}")
+
+ax["signal"].set_title("Осцилограма сигналів")
+ax["signal"].set_xlabel("Час, c")
+ax["signal"].set_ylabel("Амплітуда, ум. одн.")
+
+ax["signal"].legend()
+plt.show()
+
+
+
