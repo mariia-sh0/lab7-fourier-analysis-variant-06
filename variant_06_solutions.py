@@ -39,9 +39,6 @@ def dft_matrix(x: np.ndarray) -> np.ndarray:
 
 def idft_approx(X: np.ndarray, M: int) -> np.ndarray:
     """Відновлення дійсного сигналу за першими M гармоніками."""
-# TODO: 1. Створити нульовий комплексний масив X_trunc такої ж форми, як X
-# TODO: 2. Перенести постійну складову X[0] та симетричні гармоніки [1:M+1] і [-M:]
-# TODO: 3. Виконати обернене перетворення і повернути дійсну частину (np.real)
     X_trunc = np.zeros_like(X, dtype = np.complex128)
     X_trunc[0] = X[0]
     X_trunc[1:M+1] = X[1:M+1]
@@ -57,7 +54,6 @@ def idft_approx(X: np.ndarray, M: int) -> np.ndarray:
 
 def fft_recursive(x: np.ndarray) -> np.ndarray:
     """Рекурсивний алгоритм ШПФ (Кулі — Тьюкі) для N = 2^p."""
-# TODO: Реалізувати базовий випадок (N <= 1) та рекурсивне розбиття на x[::2] іx[1::2]
     N = x.size
     if N<=1:
         return x.astype(np.complex128)
@@ -110,10 +106,9 @@ layout_map = [
     ['spectrum', 'rmse'],
     ['spectrum', 'residuals']]
 fig, ax = plt.subplot_mosaic(layout_map, figsize=(11,6), layout="constrained")
-
 fig.suptitle("Результати спектрального аналізу сигналу")
 
-ax["signal"].scatter(t, idft_approx(X_fft, M), s=14, color = 'violet', linewidth= 0.01, label="Вхідний сигнал x(t)")
+ax["signal"].scatter(t, x, s=14, color = 'violet', linewidth= 0.01, label="Вхідний сигнал x(t)")
 ax["signal"].plot(t, idft_approx(X_fft, M1), color = 'red', linewidth= 1.4, linestyle="--", label =f"M1={M1}" )
 ax["signal"].plot(t, idft_approx(X_fft, M2), color = 'blue', linewidth= 1.5, linestyle="-", label =f"M2={M2}" )
 ax["signal"].plot(t, idft_approx(X_fft, M_opt), color = 'green', linewidth= 1.8, linestyle="-.", label =f"M_opt={M_opt}")
@@ -121,6 +116,7 @@ ax["signal"].plot(t, idft_approx(X_fft, M_opt), color = 'green', linewidth= 1.8,
 ax["signal"].set_title("Осцилограма сигналів")
 ax["signal"].set_xlabel("Час, c")
 ax["signal"].set_ylabel("Амплітуда, B")
+
 
 
 half = N // 2
@@ -151,6 +147,7 @@ ax["spectrum"].text(
 ax["spectrum"].set_title("Амплітудний спектр сигналів")
 ax["spectrum"].set_xlabel("Частота, Гц")
 ax["spectrum"].set_ylabel("Амплітуда, B")
+
 
 
 
@@ -191,8 +188,5 @@ ax["signal"].legend()
 ax["rmse"].legend()
 ax["residuals"].legend()
 
-fig.savefig("fourier_analysis_report.png", dpi=300)
+fig.savefig("fourier_analysis_report.png", dpi=300, bbox_inches="tight")
 plt.show()
-
-
-
