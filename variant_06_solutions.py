@@ -109,7 +109,7 @@ layout_map = [
     ['signal', 'signal'],      
     ['spectrum', 'rmse'],
     ['spectrum', 'residuals']]
-fig, ax = plt.subplot_mosaic(layout_map, figsize=(13,9), layout="constrained")
+fig, ax = plt.subplot_mosaic(layout_map, figsize=(11,6), layout="constrained")
 
 fig.suptitle("Результати спектрального аналізу сигналу")
 
@@ -120,7 +120,7 @@ ax["signal"].plot(t, idft_approx(X_fft, M_opt), color = 'green', linewidth= 1.8,
 
 ax["signal"].set_title("Осцилограма сигналів")
 ax["signal"].set_xlabel("Час, c")
-ax["signal"].set_ylabel("Амплітуда, ум. одн.")
+ax["signal"].set_ylabel("Амплітуда, B")
 
 
 half = N // 2
@@ -139,7 +139,6 @@ ax["spectrum"].annotate(
     color="green",
     fontweight="bold")
 
-
 ax["spectrum"].text(
     0.97, 0.95,
     f"Збіг ДПФ з np.fft: {is_same_dft}\nЗбіг ШПФ з np.fft: {is_same_fft}\nЧас ДПФ (N=1024): {time_dft:.3f} мс\n Час ШПФ (N=1024): {time_fft:.3f} мс\nПрискорення ШПФ: {speedup:.1f}x",
@@ -151,10 +150,48 @@ ax["spectrum"].text(
 
 ax["spectrum"].set_title("Амплітудний спектр сигналів")
 ax["spectrum"].set_xlabel("Частота, Гц")
-ax["spectrum"].set_ylabel("Амплітуда, ум. одн.")
+ax["spectrum"].set_ylabel("Амплітуда, B")
+
+
+
+ax["rmse"].plot((range(1, N // 2 + 1)), rmse_values, color = 'green', linewidth= 1.8, linestyle="-", label= "RMSE(M)")
+ax["rmse"].axhline(rmse_max, color = 'red', linewidth= 1.3, linestyle="--", label= "Поріг (0.4 B)")
+ax["rmse"].scatter([M_opt], [rmse_values[M_opt - 1]], color="blue", zorder=5)
+ax["rmse"].set_yscale('log')
+
+ax["rmse"].set_title("Залежність похибки (rmse) від кількості гармонік")
+ax["rmse"].set_xlabel("Кількість гармонік, М")
+ax["rmse"].set_ylabel("RMSE, (log)")
+
+ax["rmse"].annotate(f"M_opt = {M_opt}\n(RMSE = {rmse_values[M_opt - 1]:.4f})", 
+    xy=(M_opt, rmse_values[M_opt-1]),
+    xytext=(M_opt-1, rmse_values[M_opt-1]*0.00001), 
+    arrowprops=dict(arrowstyle="->", color="blue", linewidth=1.5), 
+    color="blue",
+    fontweight="bold", 
+    fontsize=9,
+    bbox=dict(boxstyle="round", facecolor="lightyellow", alpha=0.9))
+
+
+
+residuals = x - idft_approx(X_fft, M_opt)
+mu, sigma = np.mean(residuals), np.std(residuals)
+x_grid = np.linspace(np.min(residuals) - 0.1, np.max(residuals) + 0.1, 150)
+pdf = (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x_grid - mu) / sigma) ** 2)
+
+ax["residuals"].hist(residuals, bins=18, density=True, color="#0284C7", alpha= 0.75,  label = "Залишки е" )
+ax["residuals"].plot(x_grid, pdf, color="red", linewidth=2.2, linestyle="-", label=f"Норм. розподіл\n(σ={sigma:.3f})")
+
+ax["residuals"].set_title("Розподіл залишків при М_opt = 54")
+ax["residuals"].set_xlabel("Залишок е, В")
+ax["residuals"].set_ylabel("Щільність")
 
 
 ax["signal"].legend()
+ax["rmse"].legend()
+ax["residuals"].legend()
+
+fig.savefig("fourier_analysis_report.png", dpi=300)
 plt.show()
 
 
